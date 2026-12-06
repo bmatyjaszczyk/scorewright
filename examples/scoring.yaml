@@ -1,0 +1,129 @@
+# Example scoring profile: every weight and threshold the engine uses.
+
+version: 1
+
+# Bayesian average: a product's review values are pulled towards its category mean as if
+# the category had contributed this many reviews.
+shrink_k: 10
+
+ratings:
+  reference_source: marketplace   # other sources' stars are mapped onto its distribution
+  min_source_ratings: 50          # below this a source's stars are not used at all
+  ignored_sources: [forum]
+
+reviews:
+  # raw efficacy and side-effect values bunch at 85-100: stretch spreads them out
+  stretch: {efficacy: 4, side_effects: 2}
+
+price:
+  median_score: 70        # cost per day at the category median
+  half_price_score: 90    # half the median
+  double_price_score: 45  # twice the median
+  min_score: 10
+  max_age_days: 7         # older prices are not used
+  max_seller_spread: 1.6  # sellers disagree this much: the price is not trusted
+  min_products: 5         # fewer priced products in a category: no median, no price score
+  days_per_pack: [7, 730] # outside this the pack size or dose is wrong, not cheap
+
+certifications:
+  none_score: 30
+  extra_programme_bonus: 3
+  tiers:  # first match wins
+    - name: banned-substance programme
+      score: 95
+      counts_as_programme: true
+      patterns: ['informed[\s-]?sport', 'nsf certified for sport', '\bbscg\b']
+    - name: independent product test
+      score: 88
+      counts_as_programme: true
+      patterns: ['nsf/ansi\s*173', 'usp[\s-]verified', '\bifos\b']
+    - name: third-party tested, programme not named
+      score: 72
+      third_party_tested: true
+    - name: certified organic
+      score: 55
+      patterns: ['organic', 'soil association']
+    - name: manufacturing standard only
+      score: 40
+      patterns: ['\bc?gmp\b', '\biso\s*\d*\b', '\bbrc\b']
+
+composition:
+  form_not_stated: 50  # a label that names no form
+  unrated_form: 60     # a form the table does not rate
+  nutrients:
+    magnesium:
+      unit: mg
+      nrv: 375
+      good_from: 100
+      good_to: 250
+      upper: {value: 250, source: "SCF 2001, supplements"}
+      form_share: 0.5
+      forms:
+        oxide: {score: 40, patterns: ['(?<!hydr)oxide']}
+        citrate: {score: 90, patterns: ['citrate']}
+        glycinate: {score: 85, patterns: ['glycinate', 'bisglycinate', 'amino acid chelate']}
+    vitamin_d:
+      unit: ug
+      nrv: 5
+      good_from: 10
+      good_to: 50
+      upper: {value: 100, source: "EFSA 2023"}
+      form_share: 0.3
+      forms:
+        cholecalciferol: {score: 95, patterns: ['cholecalciferol', '\bd3\b']}
+        ergocalciferol: {score: 75, patterns: ['ergocalciferol', '\bd2\b']}
+    vitamin_c:
+      unit: mg
+      nrv: 80
+      good_from: 40
+      good_to: 1000
+      form_share: 0
+    zinc:
+      unit: mg
+      nrv: 10
+      good_from: 5
+      good_to: 25
+      upper: {value: 25, source: "SCF 2003"}
+    iron:
+      unit: mg
+      nrv: 14
+      good_from: 5
+      good_to: 20
+      upper: {value: 40, source: "EFSA 2024, safe level"}
+    vitamin_b12:
+      unit: ug
+      nrv: 2.5
+      good_from: 2.5
+      good_to: null
+    folate:
+      unit: ug
+      nrv: 200
+      good_from: 200
+      good_to: 400
+      upper: {value: 1000, source: "SCF 2000, folic acid"}
+  categories:
+    magnesium: {rule: single, nutrient: magnesium}
+    multivitamins:
+      rule: coverage
+      covered: [vitamin_d, vitamin_c, zinc, iron, vitamin_b12, folate]
+      significant_share: 0.15
+      upper_penalty: 15
+
+verticals:
+  supplement:
+    weights:
+      efficacy: 0.25
+      satisfaction: 0.15
+      composition: 0.20
+      price: 0.18
+      side_effects: 0.13
+      certifications: 0.09
+    category_weights:
+      # one-nutrient categories: the form and the dose decide
+      magnesium:
+        efficacy: 0.19
+        satisfaction: 0.11
+        composition: 0.40
+        price: 0.135
+        side_effects: 0.10
+        certifications: 0.065

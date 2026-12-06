@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>scorewright report</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; color: #1f2328; }
+    h1 { font-size: 1.6rem; } h2 { margin-top: 2.5rem; text-transform: capitalize; }
+    table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #d0d7de; vertical-align: top; }
+    .score { font-weight: 700; font-variant-numeric: tabular-nums; } .muted { color: #656d76; font-size: .9rem; }
+    .incomplete { color: #9a6700; } ul { margin: .3rem 0; padding-left: 1.2rem; }
+  </style>
+</head>
+<body>
+  <h1>scorewright report</h1>
+  <p class="muted">Generated {{ data.generated_at }}</p>
+  {% for category in data.categories %}
+  <h2>{{ category.category | replace("-", " ") }}</h2>
+  <table>
+    <thead><tr><th>#</th><th>Product</th><th>Score</th><th>Prices</th></tr></thead>
+    <tbody>
+    {% for p in category.products %}
+      <tr>
+        <td>{{ p.position }}</td>
+        <td>
+          <strong>{{ p.name }}</strong> <span class="muted">{{ p.brand }}</span>
+          {% if p.summary %}
+          <p>{{ p.summary.text }}</p>
+          <ul>{% for item in p.summary.pros %}<li>{{ item }}</li>{% endfor %}</ul>
+          <ul class="muted">{% for item in p.summary.cons %}<li>{{ item }}</li>{% endfor %}</ul>
+          {% endif %}
+        </td>
+        <td class="score">
+          {% if p.overall is none %}<span class="muted">not scored</span>
+          {% else %}{{ "%.1f" | format(p.overall) }}{% if not p.complete %} <span class="incomplete" title="required data missing">*</span>{% endif %}{% endif %}
+        </td>
+        <td>
+          {% for o in p.offers %}
+          <div>{{ o.seller }}: {{ o.price or "not listed" }}{% if not o.in_stock %} <span class="muted">(out of stock)</span>{% endif %}</div>
+          {% else %}<span class="muted">no offers</span>{% endfor %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+</body>
+</html>

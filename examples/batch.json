@@ -1,0 +1,26 @@
+{
+  "batch_id": "feed-2026-12-01-0600",
+  "source": "partner-feed",
+  "submitted_at": "2026-12-01T06:00:00Z",
+  "products": [
+    {
+      "id": "mg-100",
+      "name": "Magnesium Citrate 120 Tablets",
+      "brand": "Example Labs",
+      "category": "magnesium",
+      "vertical": "supplement",
+      "units_per_pack": 120,
+      "units_per_day": 2,
+      "certifications": ["GMP"],
+      "ingredients": [
+        {"nutrient": "magnesium", "compound": "magnesium citrate", "per_day": 200, "unit": "mg"}
+      ]
+    }
+  ],
+  "prices": [
+    {"product_id": "mg-100", "seller": "chemist", "observed_at": "2026-12-01T05:40:00Z", "price": "11.99", "in_stock": true}
+  ],
+  "reviews": [
+    {"product_id": "mg-100", "source": "marketplace", "source_review_id": "r-1", "stars": 5, "efficacy": 1, "side_effect": "none", "body": "Fewer cramps after a fortnight."}
+  ]
+}
