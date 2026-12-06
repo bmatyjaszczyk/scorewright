@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from datetime import timedelta
 
 from hypothesis import HealthCheck, given, settings
@@ -102,8 +103,16 @@ def test_stored_state_equals_a_replay_of_the_log(
     runs: list[tuple[list[tuple[int, str, int | None]], str, str, int]],
 ) -> None:
     policy = PricePolicy(trusted_sources=frozenset({"retailer-feed"}))
-    conn = connect(":memory:")
-    apply_pending(conn)
+    with closing(connect(":memory:")) as conn:
+        apply_pending(conn)
+        _replay_matches(conn, policy, runs)
+
+
+def _replay_matches(
+    conn: sqlite3.Connection,
+    policy: PricePolicy,
+    runs: list[tuple[list[tuple[int, str, int | None]], str, str, int]],
+) -> None:
     accept(conn, batch("products", products=[product("p1"), product("p2")]), RECEIVED)
     for n, (readings, pid, source, clock) in enumerate(runs):
         unique = {(hour, seller): pence for hour, seller, pence in readings}
@@ -119,7 +128,6 @@ def test_stored_state_equals_a_replay_of_the_log(
     replayed_current, replayed_pending = ledger.replay(conn, policy)
     assert replayed_current == repo.current_prices(conn)
     assert replayed_pending == repo.pending_swings(conn)
-    conn.close()
 
 
 def test_replay_follows_decision_order_not_the_clock(conn: sqlite3.Connection) -> None:

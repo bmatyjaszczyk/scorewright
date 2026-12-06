@@ -9,6 +9,7 @@ import subprocess
 import sys
 import textwrap
 from collections.abc import Iterator
+from contextlib import closing
 from datetime import timedelta
 from pathlib import Path
 
@@ -162,15 +163,14 @@ def test_abandoned_runs_are_closed(tmp_path: Path) -> None:
 
 
 def test_backup_is_a_consistent_copy(file_db: Path, tmp_path: Path) -> None:
-    conn = sqlite3.connect(file_db)
-    conn.execute(
-        "INSERT INTO batches VALUES ('b', 's', 'h', '2026-01-01T00:00:00.000000+00:00', '{}')"
-    )
-    conn.commit()
-    path = backup(file_db, tmp_path / "backups", T0)
-    conn.close()
-    copy = sqlite3.connect(path)
-    assert copy.execute("SELECT batch_id FROM batches").fetchall() == [("b",)]
+    with closing(sqlite3.connect(file_db)) as conn:
+        conn.execute(
+            "INSERT INTO batches VALUES ('b', 's', 'h', '2026-01-01T00:00:00.000000+00:00', '{}')"
+        )
+        conn.commit()
+        path = backup(file_db, tmp_path / "backups", T0)
+    with closing(sqlite3.connect(path)) as copy:
+        assert copy.execute("SELECT batch_id FROM batches").fetchall() == [("b",)]
     assert not list((tmp_path / "backups").glob("*.partial"))
 
 

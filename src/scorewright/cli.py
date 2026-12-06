@@ -10,6 +10,7 @@ import json
 import sqlite3
 import sys
 from collections.abc import Sequence
+from contextlib import closing
 from pathlib import Path
 
 import yaml
@@ -140,21 +141,17 @@ def ingest(settings: Settings, files: Sequence[Path]) -> int:
 
 def run(settings: Settings, job: str, llm: str) -> int:
     config = load_config(settings.scoring_config)
-    conn = _open(settings)
-    runs = History(settings.history_path)
 
     def client() -> LLMClient:
         return OfflineClient() if llm == "offline" else ClaudeCLIClient(model=settings.llm_model)
 
-    try:
+    with closing(_open(settings)) as conn, closing(History(settings.history_path)) as runs:
         ctx = Context(conn=conn, settings=settings, config=config, llm=client)
-        outcome = run_job(job, steps_for(job, ctx), runs, settings.lock_path)
-    except JobLockedError as exc:
-        print(str(exc), file=sys.stderr)
-        return EXIT_LOCKED
-    finally:
-        runs.close()
-        conn.close()
+        try:
+            outcome = run_job(job, steps_for(job, ctx), runs, settings.lock_path)
+        except JobLockedError as exc:
+            print(str(exc), file=sys.stderr)
+            return EXIT_LOCKED
     for step in outcome.steps:
         print(f"  {step['step']:<10} {step['status']:<9} {step['seconds']:>7.2f}s")
         for problem in step.get("problems", []):
