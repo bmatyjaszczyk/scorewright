@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="The scorewright pipeline: intake, prices, score, summaries and export, each stage writing its own tables, inside a scheduled job that runs one at a time.">
+<style>
+  text { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; fill: #13242e; }
+  .bg { fill: #fbfbf2; } .job { fill: #ffffff; stroke: #a8551b; } .jobtext { fill: #a8551b; font-size: 14px; font-weight: 700; }
+  .route { stroke: #d6127e; } .stop { fill: #ffffff; stroke: #13242e; stroke-width: 4; }
+  .name { font-size: 17px; font-weight: 800; } .note { font-size: 13px; fill: #4b5d66; } .in { font-size: 13px; }
+  .arrow { stroke: #13242e; fill: #13242e; } .line { stroke: #13242e; fill: none; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6eef0; } .bg { fill: #0d1117; } .job { fill: #10252f; stroke: #e0955c; } .jobtext { fill: #e0955c; }
+    .route { stroke: #ff5fb0; } .stop { fill: #10252f; stroke: #e6eef0; } .note { fill: #9fb3bb; }
+    .arrow { stroke: #e6eef0; fill: #e6eef0; } .line { stroke: #e6eef0; }
+  }
+</style>
+<rect width="1200" height="300" rx="14" class="bg"/>
+<rect x="248" y="60" width="930" height="210" rx="18" class="job" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="268" y="86" class="jobtext">scheduled job: one at a time, every step rolls back on failure</text>
+<path d="M110 175 H 1110" fill="none" class="route" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="150" cy="175" r="17" class="stop"/>
+  <text x="150" y="140" text-anchor="middle" class="name">intake</text>
+  <text x="150" y="215" text-anchor="middle" class="note">batches, products,</text>
+  <text x="150" y="232" text-anchor="middle" class="note">reviews, readings</text>
+  <circle cx="390" cy="175" r="17" class="stop"/>
+  <text x="390" y="140" text-anchor="middle" class="name">prices</text>
+  <text x="390" y="215" text-anchor="middle" class="note">decisions,</text>
+  <text x="390" y="232" text-anchor="middle" class="note">current prices</text>
+  <circle cx="620" cy="175" r="17" class="stop"/>
+  <text x="620" y="140" text-anchor="middle" class="name">score</text>
+  <text x="620" y="215" text-anchor="middle" class="note">scores with</text>
+  <text x="620" y="232" text-anchor="middle" class="note">breakdowns</text>
+  <circle cx="850" cy="175" r="17" class="stop"/>
+  <text x="850" y="140" text-anchor="middle" class="name">summaries</text>
+  <text x="850" y="215" text-anchor="middle" class="note">approved or</text>
+  <text x="850" y="232" text-anchor="middle" class="note">rejected text</text>
+  <circle cx="1070" cy="175" r="17" class="stop"/>
+  <text x="1070" y="140" text-anchor="middle" class="name">export</text>
+  <text x="1070" y="215" text-anchor="middle" class="note">rankings.json,</text>
+  <text x="1070" y="232" text-anchor="middle" class="note">index.html</text>
+<text x="24" y="40" class="in" font-weight="800">POST /v1/batches</text>
+<text x="24" y="58" class="in">scorewright ingest</text>
+<path d="M70 68 C 70 120, 90 150, 112 166" class="line" stroke-width="1.5"/><path d="M104 166 L116 169 L110 158 Z" class="arrow"/>
+</svg>

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -251,6 +252,22 @@ def test_offline_client_passes_its_own_gate() -> None:
     facts = facts_for(PRODUCT, SCORE, REVIEWS)
     got = OfflineClient().complete(build_prompt(facts), system="", schema=SCHEMA)
     assert quality_issues(SummaryOut.model_validate(got.data), facts) == []
+
+
+def test_offline_client_describes_a_multi_nutrient_label() -> None:
+    multi = replace(
+        PRODUCT,
+        category="multivitamins",
+        ingredients=tuple(
+            Ingredient(n, None, 10, "ug") for n in ("vitamin_d", "vitamin_b12", "zinc", "iodine")
+        ),
+    )
+    facts = facts_for(multi, SCORE, REVIEWS[:1])
+    got = SummaryOut.model_validate(
+        OfflineClient().complete(build_prompt(facts), system="", schema=SCHEMA).data
+    )
+    assert got.pros[0] == "Label lists vitamin D, vitamin B12, zinc and more"
+    assert quality_issues(got, facts) == []
 
 
 def test_offline_client_needs_the_facts() -> None:
